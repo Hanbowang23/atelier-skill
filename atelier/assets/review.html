@@ -1,0 +1,145 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Atelier 4.1.0-rc.1 · 看图选稿</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1400px;background:#f5f4f0;color:#17251e;font:16px/1.5 system-ui,sans-serif;padding:2vh 4vw}
+header,nav,section,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid #bfc6be;padding-bottom:8px}em{font:bold italic 34px Georgia;letter-spacing:-2px}
+button,textarea{color:inherit;font:inherit;border:1px solid #a5b3ab;border-radius:6px;background:transparent;padding:9px 14px;min-height:44px;cursor:pointer}
+button:hover{border-color:#182d21}button:disabled{opacity:.45}button[aria-pressed=true],#copy{background:#174131;color:white}
+:focus-visible{outline:3px solid #a03718;outline-offset:3px}main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2vw;margin:14px 0}
+main button{padding:6px;border:2px solid transparent}img{display:block;object-fit:contain;width:100%;height:clamp(180px,55vh,760px);margin-bottom:7px}
+h1{font-size:clamp(22px,3vw,32px);margin:0}nav{margin:16px 0}section{justify-content:center}footer{margin:18px 0 8px;border-top:1px solid #bfc6be;padding-top:14px}small{color:#43564a}
+textarea{width:100%;overflow-wrap:anywhere;background:white;cursor:text}#message{color:#8a3815}p{margin:4px 0}
+@media(max-width:640px){body{padding:12px}main{grid-template-columns:1fr;gap:4px}img{height:31vh;min-height:165px}button{padding:7px 10px}nav{margin:9px 0}small{font-size:13px}}
+figure{margin:0;min-width:0;display:flex;flex-direction:column;gap:6px}
+main button[data-v]{border:1px solid #a5b3ab}
+main .preview{padding:0;cursor:zoom-in;color:#43564a;font-size:14px}
+dialog{width:min(1100px,98vw);max-width:98vw;max-height:98dvh;padding:8px 12px 12px;background:#f5f4f0;color:inherit;border:0;border-radius:10px}
+dialog::backdrop{background:#101914d9}
+dialog header{padding-bottom:6px;gap:6px}
+dialog button{padding:6px 10px}
+#stage{overflow:auto;overscroll-behavior:contain;height:calc(95vh - 115px);height:calc(95dvh - 115px);background:#e5e5e1}
+#detail{margin:0 auto;max-width:none;width:auto;height:auto}
+#stage.fit #detail{width:100%;height:100%}
+</style>
+<header><em>Atelier</em><span id="progress" role="status"></span></header>
+<nav><button id="prev">上一组</button><h1 id="counter"></h1><button id="next">下一组</button></nav>
+<small>选一张最想留下的，或点下方其他选项。可回看修改。按方向键翻页，数字 1、2 选图。</small>
+<main>
+<figure><button class="preview" data-zoom="0"><img alt="作品一">查看原图</button><button data-v="L">1　选择第一张</button></figure>
+<figure><button class="preview" data-zoom="1"><img alt="作品二">查看原图</button><button data-v="R">2　选择第二张</button></figure>
+</main>
+<dialog id="viewer" aria-label="原图对照">
+<header><strong id="which" aria-live="polite"></strong><button id="swap">换一张</button><button id="scale">适应窗口</button><button id="close" autofocus>关闭</button></header>
+<div id="stage" tabindex="0" aria-label="原图，可滚动"><img id="detail" alt="原图"></div>
+</dialog>
+<section><button data-v="T">没差别</button><button data-v="B">都喜欢</button><button data-v="N">都不满意</button><button id="unanswered">去未答题</button></section>
+<footer><label for="code">将答卷码发回对话即可核对</label><button id="copy">复制答卷码</button></footer>
+<textarea readonly rows="3" id="code" spellcheck="false"></textarea>
+<p id="loading" role="status"></p><button hidden id="retry">重试加载</button><p id="message" role="status"></p><small id="storage">仅保存在当前浏览器，不会自动发回。请在关闭前复制答卷码。</small>
+<script>
+const art=__ART__,seal='__SEAL__',key='atelier.review.'+seal
+const $=id=>document.getElementById(id)
+let answers=Array(art.length).fill('-'),index=0,last=null,local=true,blocked=false
+function unavailable(){local=false;$('storage').textContent='此处无法持久保存。关闭前请复制答卷码，未答题显示为短横线。'}
+try{
+ last=localStorage.getItem(key)
+ if(last&&last.length===art.length&&/^[LRTBN-]+$/.test(last))answers=Array.from(last)
+ else if(last!==null)unavailable()
+}catch{unavailable()}
+index=Math.max(0,answers.indexOf('-'))
+let generation=0,ready=false
+
+function voting(enabled){
+ ready=enabled
+ document.querySelectorAll('[data-v],[data-zoom]').forEach(b=>b.disabled=!enabled)
+}
+function showStatus(){
+ $('message').textContent=blocked?'其他窗口已更改记录，本页未覆盖。请复制答卷码。':
+  ready&&!answers.includes('-')?'已完成。请复制答卷码发回对话。':''
+}
+async function loadPair(){
+ const token=++generation
+ voting(false);showStatus()
+ $('retry').hidden=true
+ $('loading').textContent='正在加载两张作品…'
+ try{
+  const pair=Array.from(document.querySelectorAll('main img'),(prev,i)=>{
+   const img=new Image()
+   img.alt=prev.alt
+   prev.replaceWith(img)
+   img.src=art[index][i]
+   return img
+  })
+  await Promise.all(pair.map(img=>img.decode()))
+  if(token!==generation)return
+  if(!pair.every(img=>img.naturalWidth&&img.naturalHeight&&img.naturalWidth===pair[0].naturalWidth&&img.naturalHeight===pair[0].naturalHeight))throw Error()
+  $('loading').textContent=''
+  voting(true);showStatus()
+ }catch{
+  if(token!==generation)return
+  if(answers[index]!=='-'){
+   answers[index]='-'
+   $('code').value=seal+'.'+answers.join('')
+   $('progress').textContent='已选 '+answers.filter(x=>x!=='-').length+' / '+art.length
+   $('unanswered').hidden=false
+   document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed','false'))
+  }
+  $('loading').textContent='这组作品损坏或尺寸不一致，无法投票。请重试或翻页跳过。'
+  $('retry').hidden=false
+ }
+}
+$('retry').onclick=loadPair
+function paint(){
+ const n=answers.filter(x=>x!=='-').length
+ $('progress').textContent='已选 '+n+' / '+art.length
+ $('counter').textContent='第 '+(index+1)+' 组'
+ $('prev').disabled=index===0;$('next').disabled=index===art.length-1
+ $('unanswered').hidden=n===art.length
+ loadPair()
+ document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',String(answers[index]===b.dataset.v)))
+ $('code').value=seal+'.'+answers.join('')
+
+}
+function choose(v){
+ if(!ready)return
+ answers[index]=v
+ if(local)try{
+  if(localStorage.getItem(key)!==last){blocked=true;unavailable()}
+  else{localStorage.setItem(key,answers.join(''));last=answers.join('')}
+ }catch{unavailable()}
+ const next=answers.indexOf('-',index+1)
+ if(next!==-1)index=next
+ else if(answers.includes('-'))index=answers.indexOf('-')
+ paint()
+}
+$('prev').onclick=()=>{if(index>0)index--;paint()}
+$('next').onclick=()=>{if(index<art.length-1)index++;paint()}
+$('unanswered').onclick=()=>{index=Math.max(0,answers.indexOf('-'));paint()}
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>choose(b.dataset.v))
+$('copy').onclick=async()=>{const code=$('code');code.focus();code.select()
+ try{await navigator.clipboard.writeText(code.value);$('message').textContent='已复制，请粘贴到对话。'}
+ catch{$('message').textContent='已选中答卷码，请使用系统的复制功能。'}}
+let side=0
+function showSide(i){
+ side=i
+ $('which').textContent=$('detail').alt=i===0?'第一张':'第二张'
+ $('detail').src=art[index][i]
+}
+function resizeDetail(fit){
+ $('stage').classList.toggle('fit',fit)
+ $('scale').textContent=fit?'原始尺寸':'适应窗口'
+}
+document.querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>{
+ showSide(Number(b.dataset.zoom));resizeDetail(false)
+ $('viewer').showModal();$('stage').scrollTo(0,0)
+})
+$('swap').onclick=()=>showSide(1-side)
+$('scale').onclick=()=>resizeDetail(!$('stage').classList.contains('fit'))
+$('close').onclick=()=>$('viewer').close()
+document.onkeydown=e=>{if($('viewer').open||e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.target===$('code'))return
+ if(e.key==='ArrowLeft')$('prev').click()
+ if(e.key==='ArrowRight')$('next').click()
+ if(e.key==='1'||e.key==='2')choose(e.key==='1'?'L':'R')}
+paint()
+</script></html>
