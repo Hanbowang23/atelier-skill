@@ -1,6 +1,6 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
-<title>Atelier 4.1.0-rc.1 · 看图选稿</title>
+<title>Atelier 4.1.0-rc.2 · Blind review</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1400px;background:#f5f4f0;color:#17251e;font:16px/1.5 system-ui,sans-serif;padding:2vh 4vw}
 header,nav,section,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid #bfc6be;padding-bottom:8px}em{font:bold italic 34px Georgia;letter-spacing:-2px}
@@ -23,25 +23,25 @@ dialog button{padding:6px 10px}
 #stage.fit #detail{width:100%;height:100%}
 </style>
 <header><em>Atelier</em><span id="progress" role="status"></span></header>
-<nav><button id="prev">上一组</button><h1 id="counter"></h1><button id="next">下一组</button></nav>
-<small>选一张最想留下的，或点下方其他选项。可回看修改。按方向键翻页，数字 1、2 选图。</small>
+<nav><button id="prev">Previous</button><h1 id="counter"></h1><button id="next">Next</button></nav>
+<small>Pick a favorite or use the options below. You can change your vote. Use the arrow keys to move and 1 or 2 to choose.</small>
 <main>
-<figure><button class="preview" data-zoom="0"><img alt="作品一">查看原图</button><button data-v="L">1　选择第一张</button></figure>
-<figure><button class="preview" data-zoom="1"><img alt="作品二">查看原图</button><button data-v="R">2　选择第二张</button></figure>
+<figure><button class="preview" data-zoom="0"><img alt="First work">View full size</button><button data-v="L">1 Pick first</button></figure>
+<figure><button class="preview" data-zoom="1"><img alt="Second work">View full size</button><button data-v="R">2 Pick second</button></figure>
 </main>
-<dialog id="viewer" aria-label="原图对照">
-<header><strong id="which" aria-live="polite"></strong><button id="swap">换一张</button><button id="scale">适应窗口</button><button id="close" autofocus>关闭</button></header>
-<div id="stage" tabindex="0" aria-label="原图，可滚动"><img id="detail" alt="原图"></div>
+<dialog id="viewer" aria-label="Compare originals">
+<header><strong id="which" aria-live="polite"></strong><button id="swap">Switch</button><button id="scale">Fit to window</button><button id="close" autofocus>Close</button></header>
+<div id="stage" tabindex="0" aria-label="Original image, scroll to explore"><img id="detail" alt="Original"></div>
 </dialog>
-<section><button data-v="T">没差别</button><button data-v="B">都喜欢</button><button data-v="N">都不满意</button><button id="unanswered">去未答题</button></section>
-<footer><label for="code">将答卷码发回对话即可核对</label><button id="copy">复制答卷码</button></footer>
+<section><button data-v="T">No preference</button><button data-v="B">Like both</button><button data-v="N">Neither</button><button id="unanswered">Next unanswered</button></section>
+<footer><label for="code">Send the answer code back in chat to score your choices.</label><button id="copy">Copy answer code</button></footer>
 <textarea readonly rows="3" id="code" spellcheck="false"></textarea>
-<p id="loading" role="status"></p><button hidden id="retry">重试加载</button><p id="message" role="status"></p><small id="storage">仅保存在当前浏览器，不会自动发回。请在关闭前复制答卷码。</small>
+<p id="loading" role="status"></p><button hidden id="retry">Retry</button><p id="message" role="status"></p><small id="storage">Saved in this browser only. Copy your code before closing. Nothing is sent automatically.</small>
 <script>
 const art=__ART__,seal='__SEAL__',key='atelier.review.'+seal
 const $=id=>document.getElementById(id)
 let answers=Array(art.length).fill('-'),index=0,last=null,local=true,blocked=false
-function unavailable(){local=false;$('storage').textContent='此处无法持久保存。关闭前请复制答卷码，未答题显示为短横线。'}
+function unavailable(){local=false;$('storage').textContent='Storage unavailable. Copy your code before closing. A dash means unanswered.'}
 try{
  last=localStorage.getItem(key)
  if(last&&last.length===art.length&&/^[LRTBN-]+$/.test(last))answers=Array.from(last)
@@ -55,14 +55,14 @@ function voting(enabled){
  document.querySelectorAll('[data-v],[data-zoom]').forEach(b=>b.disabled=!enabled)
 }
 function showStatus(){
- $('message').textContent=blocked?'其他窗口已更改记录，本页未覆盖。请复制答卷码。':
-  ready&&!answers.includes('-')?'已完成。请复制答卷码发回对话。':''
+ $('message').textContent=blocked?'Another window changed the answers. This page did not overwrite them. Copy your code.':
+  ready&&!answers.includes('-')?'Complete. Copy the answer code and send it in chat.':''
 }
 async function loadPair(){
  const token=++generation
  voting(false);showStatus()
  $('retry').hidden=true
- $('loading').textContent='正在加载两张作品…'
+ $('loading').textContent='Loading both images…'
  try{
   const pair=Array.from(document.querySelectorAll('main img'),(prev,i)=>{
    const img=new Image()
@@ -81,19 +81,19 @@ async function loadPair(){
   if(answers[index]!=='-'){
    answers[index]='-'
    $('code').value=seal+'.'+answers.join('')
-   $('progress').textContent='已选 '+answers.filter(x=>x!=='-').length+' / '+art.length
+   $('progress').textContent='Answered '+answers.filter(x=>x!=='-').length+' / '+art.length
    $('unanswered').hidden=false
    document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed','false'))
   }
-  $('loading').textContent='这组作品损坏或尺寸不一致，无法投票。请重试或翻页跳过。'
+  $('loading').textContent='Images are damaged or differ in size. Retry or move on to skip this pair.'
   $('retry').hidden=false
  }
 }
 $('retry').onclick=loadPair
 function paint(){
  const n=answers.filter(x=>x!=='-').length
- $('progress').textContent='已选 '+n+' / '+art.length
- $('counter').textContent='第 '+(index+1)+' 组'
+ $('progress').textContent='Answered '+n+' / '+art.length
+ $('counter').textContent='Pair '+(index+1)
  $('prev').disabled=index===0;$('next').disabled=index===art.length-1
  $('unanswered').hidden=n===art.length
  loadPair()
@@ -118,17 +118,17 @@ $('next').onclick=()=>{if(index<art.length-1)index++;paint()}
 $('unanswered').onclick=()=>{index=Math.max(0,answers.indexOf('-'));paint()}
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>choose(b.dataset.v))
 $('copy').onclick=async()=>{const code=$('code');code.focus();code.select()
- try{await navigator.clipboard.writeText(code.value);$('message').textContent='已复制，请粘贴到对话。'}
- catch{$('message').textContent='已选中答卷码，请使用系统的复制功能。'}}
+ try{await navigator.clipboard.writeText(code.value);$('message').textContent='Copied. Paste the code into your chat.'}
+ catch{$('message').textContent='Code selected. Use your system copy shortcut.'}}
 let side=0
 function showSide(i){
  side=i
- $('which').textContent=$('detail').alt=i===0?'第一张':'第二张'
+ $('which').textContent=$('detail').alt=i===0?'First image':'Second image'
  $('detail').src=art[index][i]
 }
 function resizeDetail(fit){
  $('stage').classList.toggle('fit',fit)
- $('scale').textContent=fit?'原始尺寸':'适应窗口'
+ $('scale').textContent=fit?'Actual size':'Fit to window'
 }
 document.querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>{
  showSide(Number(b.dataset.zoom));resizeDetail(false)

@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Atelier 4.1.0-rc.1 · 审美手册</title>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atelier 4.1.0-rc.2 · Taste studio</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
 <style>
 *{box-sizing:border-box}body{margin:auto;padding:0 5vw 50px;max-width:1200px;background:#f7f5ee;color:#1b2723;font:16px/1.6 system-ui,sans-serif}
@@ -8,7 +8,7 @@ header,nav,.row{display:flex;align-items:center;justify-content:space-between;ga
 header{padding:18px 0;border-bottom:1px solid #c8c8be}b{font:italic bold 38px Georgia,serif;letter-spacing:-2px}
 button,input,select,textarea{font:inherit;color:inherit;border:1px solid #b8bbb4;background:transparent;border-radius:6px;min-height:44px;padding:8px 14px;max-width:100%}
 button{cursor:pointer}button:hover{border-color:#162b24}button[aria-pressed=true],.primary{background:#173e34;color:white}
-nav button{border:none}h1{font:600 clamp(26px,4vw,42px)/1.3 "Noto Serif CJK SC",serif;margin:24px 0 6px}h2{font-size:21px;margin:10px 0}
+nav button{border:none}h1{font:600 clamp(26px,4vw,42px)/1.3 Georgia,serif;margin:24px 0 6px}h2{font-size:21px;margin:10px 0}
 p{margin:6px 0 14px}small,.sub{color:#505f58;font-size:14px}
 .pair,#cards{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}
 .pair button{padding:0;overflow:hidden;border:2px solid transparent;text-align:left;background:#fff}
@@ -20,29 +20,29 @@ input:not([type=file]),textarea{width:100%;background:white}label{display:block;
 #message{color:#8c341d}.choices{justify-content:flex-start}footer{margin-top:28px;border-top:1px solid #ccc;padding:16px 0}
 @media(max-width:650px){.pair,#cards{grid-template-columns:1fr;gap:10px}header{gap:5px;padding:10px 0}button,nav button{padding:7px 9px}nav{gap:4px}b{font-size:30px}.pair strong{padding:4px 9px}.pair{margin:10px 0}h1{margin-top:12px}}
 </style>
-<header><b>Atelier</b><nav><button id="discover">看图挑选</button><button id="library">我的档案</button><button id="add">＋ 收录</button></nav></header>
+<header><b>Atelier</b><nav><button id="discover">Explore</button><button id="library">My profile</button><button id="add">+ Add</button></nav></header>
 <div role="status" id="message"></div>
 <main id="quiz">
-<div class="row"><h1 id="prompt"></h1><select id="length" aria-label="测试长度"><option value="4">快速 · 4 组</option><option value="8" selected>标准 · 8 组</option><option value="12">深度 · 12 组</option></select></div>
-<div class="row"><span id="progress"></span><small>选最想留下的画面，随时可停</small></div>
+<div class="row"><h1 id="prompt"></h1><select id="length" aria-label="Session length"><option value="4">Quick · 4 pairs</option><option value="8" selected>Standard · 8 pairs</option><option value="12">Full · 12 pairs</option></select></div>
+<div class="row"><span id="progress"></span><small>Pick the one you would keep. Stop at any time.</small></div>
 <div id="pair" class="pair"></div>
-<label><input id="why" placeholder="可选 · 让你做出选择的细节是什么？" aria-label="选择理由"></label>
-<div class="row choices" id="more"><button data-choice="both">都喜欢</button><button data-choice="neither">都不喜欢</button><button data-choice="neutral">没差别</button><button id="skip">跳过</button><button id="pause">暂停并看画像</button></div>
+<label><input id="why" placeholder="Optional · What caught your eye?" aria-label="Reason for your choice"></label>
+<div class="row choices" id="more"><button data-choice="both">Like both</button><button data-choice="neither">Neither</button><button data-choice="neutral">No preference</button><button id="skip">Skip</button><button id="pause">Pause and review</button></div>
 </main>
-<section id="report" hidden><h1>我的审美档案</h1><p id="summary"></p><p id="insight"></p><input id="filter" type="search" placeholder="按场景、作品或理由查找" aria-label="查找记录"><div id="cards"></div><button id="resume">继续探索</button></section>
+<section id="report" hidden><h1>My taste profile</h1><p id="summary"></p><p id="insight"></p><input id="filter" type="search" placeholder="Search by context, title or comment" aria-label="Search entries"><div id="cards"></div><button id="resume">Continue exploring</button></section>
 <form id="edit" hidden>
-<h1>收录与修正</h1>
-<label>作品名<input id="title" required></label><label>应用场景<input id="scene" required placeholder="如海报、包装、应用界面"></label>
-<label>我的选择 <select id="choice"></select></label>
-<label>我的原话<textarea id="reason"></textarea></label><label>待验证的解释<textarea id="hypothesis"></textarea></label>
-<label>来源或链接<input id="source"></label><label>标签，用逗号分隔<input id="tags"></label>
-<label>原作或作品 A · 压缩预览<input id="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
-<label>对照作品 B · 压缩预览<input id="photoB" type="file" accept="image/jpeg,image/png,image/webp"></label>
-<label>适用范围<input id="scope" placeholder="可选 · 仅限本次活动海报"></label>
-<small>选择 A 或 B 只代表本次比较。两张预览仅随私人档案保存。</small><p></p>
-<button class="primary" id="save">保存记录</button> <button type="button" id="cancel">取消</button>
+<h1>Add or edit an entry</h1>
+<label>Title<input id="title" required></label><label>Context<input id="scene" required placeholder="Poster, packaging or interface"></label>
+<label>My choice <select id="choice"></select></label>
+<label>My own words<textarea id="reason"></textarea></label><label>Possible explanation to check<textarea id="hypothesis"></textarea></label>
+<label>Source or link<input id="source"></label><label>Tags, separated by commas<input id="tags"></label>
+<label>Original or version A · compressed preview<input id="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<label>Version B · compressed preview<input id="photoB" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<label>Scope<input id="scope" placeholder="Optional · This poster only"></label>
+<small>Your choice of A or B applies only to this pair. Both previews stay in your private profile.</small><p></p>
+<button class="primary" id="save">Save entry</button> <button type="button" id="cancel">Cancel</button>
 </form>
-<footer><button type="button" id="backup" hidden>导出本机原始备份</button><div class="row"><small id="storage">记录保存在当前浏览器。导出档案后发给 Atelier，可在对话中继续使用。</small><div><button id="export">导出档案</button> <button id="import">导入档案</button><input hidden type="file" id="read" accept=".json"></div></div></footer>
+<footer><button type="button" id="backup" hidden>Download original backup</button><div class="row"><small id="storage">Saved in this browser. To use these entries in a chat, export your profile and share it with Atelier.</small><div><button id="export">Export profile</button> <button id="import">Import profile</button><input hidden type="file" id="read" accept=".json"></div></div></footer>
 <script type="application/json" id="seed">{"schema":1,"revision":0,"records":[]}</script>
 <script>
 const el=id=>document.getElementById(id)
@@ -52,7 +52,7 @@ const key=seed.profileId==='local'?'atelier.named.local':'atelier.v1.'+(seed.pro
 function uuid(){return crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')}
 const flip=crypto.getRandomValues(new Uint8Array(1))[0]%2
 let data={profileId:uuid(),...seed},editing=null,current,skipped=[]
-const names={like:'喜欢',dislike:'不喜欢',A:'偏好 A',B:'偏好 B',both:'都喜欢',neither:'都不喜欢',neutral:'没差别',project:'项目反馈'}
+const names={like:'Like',dislike:'Dislike',A:'Prefer A',B:'Prefer B',both:'Like both',neither:'Neither',neutral:'No preference',project:'Project feedback'}
 for(const [value,label] of Object.entries(names))el('choice').add(new Option(label,value))
 function valid(d){
  return d?.schema===1&&Number.isSafeInteger(d.revision)&&d.revision>=0&&d.revision<Number.MAX_SAFE_INTEGER
@@ -64,11 +64,11 @@ function valid(d){
    &&['image','imageB'].every(k=>r[k]==null||typeof r[k]==='string'&&(!r[k]||/^data:image\/(jpeg|png|webp);base64,/.test(r[k]))))
   &&new Set(d.records.map(x=>x.id)).size===d.records.length
 }
-if(!valid(seed))throw Error('档案数据格式错误')
+if(!valid(seed))throw Error('Invalid profile data')
 let snapshot,readOnly=false
 function protect(message){
  readOnly=true
- el('storage').textContent=message+' 本机数据保持原样，请导出备份，另开手册恢复。'
+ el('storage').textContent=message+' Stored data is unchanged. Export a backup and restore it in a separate studio.'
  if(snapshot!=null){
   el('backup').hidden=false
   el('backup').onclick=()=>download(snapshot,'atelier-recovery.json')
@@ -78,24 +78,24 @@ try{
  snapshot=localStorage.getItem(key)
  if(snapshot!==null){const d=JSON.parse(snapshot);if(!valid(d))throw Error()
  if(seed.profileId&&seed.profileId!==d.profileId){
-  protect('本机档案标识与手册不符，已隔离。')
+  protect('Profile IDs differ. Local records have been isolated.')
  }else{
  if(!d.profileId)d.profileId=data.profileId
  const match=JSON.stringify(d.records)===JSON.stringify(seed.records)
- if(seed.records.length&&!match&&d.revision<=seed.revision&&confirm('本机与随附档案不同。确定使用本机版？取消将打开随附版，请先导出备份。')){
+ if(seed.records.length&&!match&&d.revision<=seed.revision&&confirm('Local and bundled profiles differ. Use the local version? Cancel to preview the bundled version. Export a backup first.')){
   data=d
  }else if(!seed.records.length||d.revision>seed.revision||match&&d.revision===seed.revision)data=d
- else{data.revision=Math.max(d.revision,seed.revision);protect('随附版只读预览。')}}}
-}catch{protect('本机读取失败。')}
+ else{data.revision=Math.max(d.revision,seed.revision);protect('Read-only preview of the bundled profile.')}}}
+}catch{protect('Could not read local storage.')}
 function persist(records,base=data){
- if(seed.profileId&&base.profileId!==seed.profileId){protect('档案标识不匹配。');return false}
+ if(seed.profileId&&base.profileId!==seed.profileId){protect('Profile ID mismatch.');return false}
  const next={...base,records,revision:Math.max(base.revision,data.revision)+1,mode:el('length').value}
- if(!valid(next)){el('message').textContent='档案格式或版本无效，请导出检查。';return false}
+ if(!valid(next)){el('message').textContent='Invalid format or revision. Export and check the file.';return false}
  if(!readOnly)try{
-  if(localStorage.getItem(key)!==snapshot){el('message').textContent='其他窗口已更新，尚未保存。请保留输入，刷新后重试。';return false}
+  if(localStorage.getItem(key)!==snapshot){el('message').textContent='Another window updated this profile. Changes are unsaved. Keep a copy of your input and reload.';return false}
   const encoded=JSON.stringify(next)
   localStorage.setItem(key,encoded);snapshot=encoded
- }catch{el('storage').textContent='本机存储不足或不可用。请在关闭前导出档案。'}
+ }catch{el('storage').textContent='Storage is full or unavailable. Export your profile before closing.'}
  el('message').textContent='';data=next;return true
 }
 function view(id){
@@ -104,32 +104,32 @@ function view(id){
  window.scrollTo(0,0)
 }
 const tests=[
- ['海报','潮汐音乐会','构图'],['图书','岛屿札记','尺度'],['品牌','柑橘汽水','配色'],['展览','形与声','字重'],
- ['海报','回声现场','位置'],['图书','长风集','字体'],['品牌','午后咖啡','尺度'],['展览','城市暗房','配色'],
- ['海报','晚场放映','配色'],['图书','沿岸','位置'],['品牌','山茶','字重'],['展览','地平线','尺度']]
+ ['Poster','Tidal Live','Composition'],['Book','Islands','Scale'],['Brand','Citrus Pop','Palette'],['Exhibition','Resonance','Weight'],
+ ['Poster','Echo Live','Position'],['Book','Winds','Typeface'],['Brand','Noon Roast','Scale'],['Exhibition','Darkroom','Palette'],
+ ['Poster','Late Show','Palette'],['Book','Coast','Position'],['Brand','Camellia','Weight'],['Exhibition','Horizon','Scale']]
 function art(i,b){
  const [scene,title,axis]=tests[i]
  const palettes=[['#153fbb','#ffc337','#fff1d9'],['#e4e5d7','#c4432d','#1a2f29'],['#ffd45d','#e74924','#2f251f'],['#252327','#cbfc55','#fff']]
- const [bg,accent,ink]=axis==='配色'&&b?['#f8d8db','#334cad','#142747']:palettes[i%4]
- const radius=axis==='尺度'&&b?43:90
- const x=axis==='位置'&&b?310:390
- const weight=axis==='字重'&&b?900:400
- const face=axis!=='字体'?'serif':b?
+ const [bg,accent,ink]=axis==='Palette'&&b?['#f8d8db','#334cad','#142747']:palettes[i%4]
+ const radius=axis==='Scale'&&b?43:90
+ const x=axis==='Position'&&b?310:390
+ const weight=axis==='Weight'&&b?900:400
+ const face=axis!=='Typeface'?'serif':b?
   'PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif':
   'Songti SC, SimSun, Noto Serif CJK SC, serif'
  const disc='<circle cx="'+x+'" cy="146" r="'+radius+'" fill="'+accent+'"/>'
  let figure=disc
- if(scene==='海报'){
+ if(scene==='Poster'){
   figure+=Array.from({length:17},(_,j)=>'<path d="M'+(x-135)+' '+(85+j*8)+' q60 -73 125 0 t125 0" fill="none" stroke="'+ink+'" stroke-width="3"/>').join('')
   if(i===0&&b)figure='<g transform="rotate(-42 390 140)">'+figure+'</g>'
- }else if(scene==='图书'){
+ }else if(scene==='Book'){
   figure+='<path d="M0 238L143 210 271 225 392 178 500 193V310H0Z" fill="'+ink+'"/>'
- }else if(scene==='品牌'){
+ }else if(scene==='Brand'){
   figure+='<path d="M365 80 Q330 1 272 45 Q294 99 365 80 M369 78 Q389 6 444 29 Q432 84 369 78" fill="'+ink+'"/>'
  }else{
   figure+='<g fill="'+bg+'">'+Array.from({length:9},(_,j)=>'<rect x="270" y="'+(79+j*17)+'" width="210" height="'+(j+1)+'"/>').join('')+'</g>'
  }
- return `<svg aria-hidden="true" viewBox="0 0 500 290"><rect width="500" height="290" fill="${bg}"/>${figure}<g fill="${ink}"><text x="27" y="42" font-size="14" letter-spacing="3" font-family="${axis==='字体'?face:'serif'}">ATELIER　/　${scene}</text><text x="25" y="137" font-family="${face}" font-weight="${weight}" font-size="39">${title}</text><path d="M28 161h76" stroke="${ink}" stroke-width="3"/></g></svg>`
+ return `<svg aria-hidden="true" viewBox="0 0 500 290"><rect width="500" height="290" fill="${bg}"/>${figure}<g fill="${ink}"><text x="27" y="42" font-size="14" letter-spacing="2" font-family="${axis==='Typeface'?face:'serif'}">ATELIER / ${scene}</text><text x="25" y="137" font-family="${face}" font-weight="${weight}" font-size="${Math.min(39,300/title.length)}">${title}</text><path d="M28 161h76" stroke="${ink}" stroke-width="3"/></g></svg>`
 }
 function isTrial(r){return tests.some((_,i)=>r.id==='test-'+i)}
 function quiz(){
@@ -144,13 +144,13 @@ function quiz(){
  }
  view('quiz')
  el('prompt').textContent=tests[current][1]
- el('progress').textContent=tests[current][0]+'　'+(done.length+1)+' / '+el('length').value
+ el('progress').textContent=tests[current][0]+' '+(done.length+1)+' / '+el('length').value
  el('pair').replaceChildren();el('why').value=''
  const order=(current+flip)%2?['B','A']:['A','B']
  el('pair').dataset.order=order.join('')
  for(const side of order){
   const button=document.createElement('button')
-  button.innerHTML=art(current,side==='B')+'<strong>选择 '+side+'</strong>'
+  button.innerHTML=art(current,side==='B')+'<strong>Choose '+side+'</strong>'
   button.onclick=()=>answer(side);el('pair').append(button)
  }
 }
@@ -164,10 +164,10 @@ function report(){
  view('report')
  const rows=data.records
  const trials=rows.filter(isTrial).length
- el('summary').textContent=rows.length+' 条记录 · '+new Set(rows.map(r=>r.scene)).size+' 个场景 · 已答 '+trials+'/12'
- const hints=rows.filter(r=>r.reason&&r.choice!=='neutral').slice(-3).map(r=>r.scene+'「'+r.reason+'」')
- el('insight').textContent=hints.length?'你提到过 '+hints.join('，'):'选择会保留在各自的场景中。可以为记录补写理由。'
- el('resume').textContent=trials>=12?'重新选择一道题':trials>=Number(el('length').value)?'扩展到深度测试':'继续探索'
+ el('summary').textContent=`Entries ${rows.length} · Contexts ${new Set(rows.map(r=>r.scene)).size} · Answered ${trials}/12`
+ const hints=rows.filter(r=>r.reason&&r.choice!=='neutral').slice(-3).map(r=>r.scene+' “'+r.reason+'”')
+ el('insight').textContent=hints.length?'You mentioned '+hints.join(', '):'Each choice stays in its original context. Add a reason to any entry.'
+ el('resume').textContent=trials>=12?'Revisit a pair':trials>=Number(el('length').value)?'Try all 12 pairs':'Continue exploring'
  renderCards()
 }
 function renderCards(){
@@ -180,23 +180,25 @@ function renderCards(){
    for(const [k,label] of [['image','A'],['imageB','B']]){
     if(!r[k])continue
     const item=node('div',''),img=new Image();img.src=r[k];img.alt=r.title+' '+label
-    item.append(img,node('small',r.imageB?'作品 '+label:'原作'));box.append(item)
+    item.append(img,node('small',r.imageB?'Version '+label:'Original'));box.append(item)
    }
    card.append(box)
   }
   if(/^test-([0-9]|1[01])$/.test(r.id)){
    const pair=node('div','');pair.className='pair'
-   pair.innerHTML=art(+r.id.slice(5),false)+art(+r.id.slice(5),true);card.append(pair)
+   const i=+r.id.slice(5)
+   if(r.title===tests[i][1]){pair.innerHTML=art(i,false)+art(i,true);card.append(pair)}
+   else card.append(node('small','Original preview unavailable for this entry.'))
   }
   card.append(node('small',r.scene+' · '+names[r.choice]),node('h2',r.title),node('p',r.reason))
-  if(r.hypothesis)card.append(node('p','待验证 · '+r.hypothesis))
+  if(r.hypothesis)card.append(node('p','Unconfirmed · '+r.hypothesis))
   card.append(node('p',r.tags.join(' / ')))
   if(r.scope)card.append(node('p',r.scope))
-  const edit=node('button','修正');edit.onclick=()=>form(r)
-  const remove=node('button','删除');remove.onclick=()=>{if(confirm('删除「'+r.title+'」的记录和预览？')&&persist(data.records.filter(x=>x.id!==r.id)))report()}
+  const edit=node('button','Edit');edit.onclick=()=>form(r)
+  const remove=node('button','Delete');remove.onclick=()=>{if(confirm('Delete “'+r.title+'” and its previews?')&&persist(data.records.filter(x=>x.id!==r.id)))report()}
   card.append(edit,remove);box.append(card)
  }
- if(!box.children.length)box.textContent='暂无对应作品'
+ if(!box.children.length)box.textContent='No matching entries'
 }
 function form(record){
  el('message').textContent='';editing=record;view('edit');el('edit').reset()
@@ -209,11 +211,11 @@ el('edit').onsubmit=async event=>{
  try{
   const r=editing?{...editing}:{id:uuid()}
   for(const k of ['title','scene','choice','reason','hypothesis','source','scope'])r[k]=el(k).value
-  r.tags=el('tags').value.split(/[,，]/).map(s=>s.trim()).filter(Boolean)
+  r.tags=el('tags').value.split(/[,\uFF0C]/).map(s=>s.trim()).filter(Boolean)
   if(el('source').readOnly)r.source=editing.source
   const duplicate=data.records.find(x=>x.id!==r.id&&x.scene===r.scene&&((typeof r.source==='string'&&r.source.trim()&&x.source===r.source)||(r.title===x.title&&!r.source&&!x.source)))
   if(duplicate){
-   el('message').textContent='已经收录该场景的作品，请在我的档案中修正原记录。'
+   el('message').textContent='Already saved in this context. Edit the existing entry in My profile.'
    return
   }
   for(const [field,k] of [['photo','image'],['photoB','imageB']]){
@@ -229,7 +231,7 @@ el('edit').onsubmit=async event=>{
   }
   if(editing&&editing.hypothesis===r.hypothesis&&['choice','reason','scene','scope','image','imageB'].some(k=>(editing[k]??'')!==(r[k]??'')))r.hypothesis=''
   if(persist([...data.records.filter(x=>x.id!==r.id),r])){el('filter').value='';report()}
- }catch{el('message').textContent='收录失败，请检查图片格式。'}finally{el('save').disabled=false}
+ }catch{el('message').textContent='Could not save the entry. Check the image format.'}finally{el('save').disabled=false}
 }
 el('export').onclick=()=>download(JSON.stringify(data,null,2),'atelier-profile.json')
 function download(content,filename){
@@ -242,22 +244,22 @@ el('read').onchange=async e=>{
   const incoming=JSON.parse(await e.target.files[0].text())
   if(!valid(incoming))throw Error()
   const fresh=!seed.profileId&&!data.records.length&&snapshot===null&&!readOnly
-  if(!fresh&&incoming.profileId!==data.profileId&&!confirm('档案标识不同或缺失。确定将记录合并到当前档案并保留当前身份？取消可另开手册。'))return
+  if(!fresh&&incoming.profileId!==data.profileId&&!confirm('Profile IDs differ or are missing. Merge into this profile and keep its identity? Cancel to open a separate studio.'))return
   const rows=new Map(data.records.map(r=>[r.id,r]))
   for(const r of incoming.records){
-   if(rows.has(r.id)&&JSON.stringify(rows.get(r.id))!==JSON.stringify(r)&&!confirm('用导入版本替换「'+rows.get(r.id).title+'」吗？'))continue
+   if(rows.has(r.id)&&JSON.stringify(rows.get(r.id))!==JSON.stringify(r)&&!confirm('Replace “'+rows.get(r.id).title+'” with the imported entry?'))continue
    rows.set(r.id,r)
   }
   const base=fresh?{...data,...incoming}:{...data,revision:Math.max(data.revision,incoming.revision)}
   if(persist([...rows.values()],base))report()
- }catch{el('message').textContent='无法导入，请检查档案格式。'}finally{e.target.value=''}
+ }catch{el('message').textContent='Import failed. Check the profile format.'}finally{e.target.value=''}
 }
 el('filter').oninput=renderCards
 el('length').value=data.mode||'8'
 el('length').onchange=quiz
 el('discover').onclick=el('resume').onclick=()=>{
  const n=data.records.filter(isTrial).length
- if(n>=12){el('message').textContent='通过记录上的修正按钮修改选择，或删除一条后重新测试。';el('filter').focus();return}
+ if(n>=12){el('message').textContent='Edit an entry to change your choice or delete it to try the pair again.';el('filter').focus();return}
  if(n>=Number(el('length').value))el('length').value='12'
  skipped=[];quiz()
 }
