@@ -1,0 +1,13 @@
+interface:
+  display_name: Atelier · 个人艺术指导工作室
+  short_description: 自由创作，按需参考个人审美记录选稿，交付前检查成品
+  default_prompt: 用 $atelier 按这次简报自由创作，检查成品后给我看。
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true
