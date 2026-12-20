@@ -1,19 +1,41 @@
-# 私人参考
+# Personal references
 
-用户希望贴合个人口味时，可看本次指定的原作与原话，或从私人 Library 读取 atelier-profile.json。多份按 profileId、版本和用户指定来源区分。用户要求跳过历史时不查档案。无权访问时说明范围，不猜测缺失内容。
+When the brief calls for personal taste, start with the work and comments the user names. If authorized and available, read `atelier-profile.json` from their private Library. Distinguish copies by `profileId`, revision and the source they specified. Skip the archive if asked. Say what you could access and leave gaps open.
 
-## 取证
+## Retrieve evidence
 
-`python3 scripts/taste.py find PROFILE 场景 关键词 --evidence` 按选择分组，返回出处、选择、原话和适用范围，省略旧推测和图片。省略关键词可看同类场景；提供关键词可跨场景召回。--alias 增加同义场景，--limit 每组默认 3 条，0 不限。需要完整上下文用 --grouped 或核对获准原图。脚本只按字面检索。
+Run this example from the skill directory.
 
-原话与推测分开。看反例、场景与最新更正。一次选择只说明那次比较；都喜欢、都不选和相近分别保留。证据不足时可不预测，别让旧结论淘汰新方向。
+```sh
+python3 scripts/taste.py find ../../profile.json poster space --evidence
+```
 
-预测前用 --exclude 隔离目标及衍生稿，可重复传 id、family、projectId、source 或 pair 内标识。holdout、revoked、excluded 也会排除。未标记的同源作品需另查，未隔离只算复盘。
+This groups feedback by choice and preserves sources, original comments and scope. It omits images and previous guesses. Omit the keyword to search related contexts. Use keywords to search across contexts. The search matches text literally after normalization.
 
-## 存档
+- Add context aliases with `--alias`. Each group defaults to three records. Set `--limit 0` for all.
+- Use `--grouped` for richer context or check permitted originals for visual detail.
+- Before predicting, pass the target and its variants to `--exclude` as many times as needed. It follows IDs, family and project links, sources and paired identifiers. It also filters records marked `holdout`, `revoked` or `excluded`. Check unmarked relationships manually. Without isolation, describe the exercise as retrospective.
 
-仅按明确要求写入私人档案，不把个人数据放进技能、公共作品或对外工具。兼容 schema 1，空档案为 `{"schema":1,"revision":0,"records":[]}`。每条保留 id、scene、title、choice、reason（原话）、hypothesis（推测）、source、tags（字符串数组）和扩展字段。原因未知留空。choice 可为 like、dislike、A、B、both、neither、neutral、project。保留适用范围、原图来源与展示顺序。pair 的 A、B 存私人标识，image 与 imageB 可存 PNG、JPEG、WebP 预览。
+Look for counterexamples, context and recent corrections. Separate quotes from interpretations. Preserve ties, liking both and rejecting both as distinct choices. With insufficient evidence, abstain. Leave room for new directions.
 
-按版本条件更新前读最新档案，按 id 去重、合并非冲突记录并回读核对。有歧义保留双方待确认。更正或删除同步撤销失效解释，删除记录时清除随附预览，原始外部文件另需授权。不得把缺失视作删除。无法同步时明示。离线预填用 `python3 scripts/taste.py build PROFILE NEW.html`，仅本机保存，跨设备需主动导出。每件作品尽量用唯一来源，共用来源可能被一起排除。手册要求完整字段和非负整数 revision。source 可为字符串或结构化对象，对象在表单中只读。
+## Keep profiles private
 
-命名手册只合并记录，导入不切换身份。需要另一身份时用另一份预填手册。遇到身份错位先导出本机原始备份，核对后用备份生成新手册。只读状态下更改须另行导出。遇到并发冲突保留手头输入，重新打开最新档案后再合并。
+Write only on explicit request. Keep personal data out of the skill, public examples and third-party tools. An empty schema 1 profile looks like this.
+
+```json
+{"schema":1,"revision":0,"records":[]}
+```
+
+Each record needs a unique string `id`, `scene` (context), `title`, `choice`, `reason` (original comment), `hypothesis` (interpretation), `source` and `tags` (array of strings). Keep unknown reasons empty. Choices are `like`, `dislike`, `A`, `B`, `both`, `neither`, `neutral` or `project`. Preserve scope, original source, display order and extra fields. Use private identifiers for A and B in `pair`. Optional `image` and `imageB` hold PNG, JPEG or WebP data URL previews.
+
+Read the latest revision before a conditional write. Deduplicate by ID, merge nonconflicting records and verify the saved copy. Keep both versions when uncertain. Missing entries alone do not prove deletion. Drop invalidated interpretations after corrections or deletions. Remove embedded previews along with a deleted record. Deleting external originals requires separate permission. Report any sync failure.
+
+## Build a local studio
+
+```sh
+python3 scripts/taste.py build ../../profile.json ../../personal-studio.html
+```
+
+The editor needs complete records and a nonnegative integer revision. A source may be a string or a structured object. Objects are read-only in the form. Give each work a distinct source so unrelated records do not get excluded together.
+
+Named pages merge records into the current identity. For a separate identity, build another page. If local data belongs to a different profile, download the original backup, check ownership and rebuild separately. Export edits made in read-only mode. If another window saved first, copy your unsaved input before reopening the latest profile. Export explicitly to move between devices. The generated HTML contains plaintext data.

@@ -1,16 +1,22 @@
-# 成品验收
+# Check the finished work
 
-按用途和实际媒介验收。打开交付文件，看真实渲染。未检查的关键项标待验，不声称通过。
+Open the delivered file and inspect it in the intended medium. Identify important details left unchecked. Fix confirmed errors and retest under the same conditions.
 
-- 确认的事实错误、乱码、缺字、非预期截断、关键信息不可读或功能失效，修复后用原条件复验。
-- 自动提示只供定位。先核实字形是否真相撞、图层是否挡住内容或拦截操作。紧排、留白、装饰性叠字等可保留。看清创作意图，不为消除警报改坏设计。
-- 核对实际字体、回退、中文断行、单位、数值与来源。商业交付复核素材权利、生产规格和导出。交互检查键盘、触控、焦点、异常恢复、对比与非颜色提示。响应式测试正常和最窄目标宽度、长文案或大数字，可缩放文字另测 200%。不要靠删字、隐藏或缩小关键信息过检。
+- Check facts, units, values, sources, actual fonts, fallbacks, line breaks across languages, missing glyphs, clipping and readability. For commercial work, review asset rights, production specifications and export settings.
+- Verify apparent collisions, covered text and intercepted clicks in context. Intentional overprinting, tight spacing and empty space can be part of the design.
+- Exercise keyboard and touch input, focus, error recovery, contrast and cues beyond color. Try normal and narrow widths, long copy, large numbers and 200% text zoom where supported. Preserve essential information and legibility.
 
-## 可选工具
+## Optional layout checks
 
-在获准的测试页用 Playwright Python 同步接口调用 scripts/layout_check.py 的 inspect(page)。按 DOM 顺序定位节点。实际字体和部分遮挡的核验依赖 Chromium 调试接口，其他引擎的 unverified 需要人工复查。data-font 可用 | 分隔允许字体。未标注不能判字体正确。review-overlap、review-cover、review-hit-target 分别提示疑似字形相交、视觉遮挡、点击被拦。简单单行西文估算字形高度，复杂排版仍看行框。检查不覆盖全部字形、伪元素、画布、框架和阴影树。遮挡为抽样，透明图层也要核实点击。无警报仍看成品。
+On an authorized test page, call `inspect(page)` from `scripts/layout_check.py` using synchronous Python Playwright. Node numbers follow DOM order. Actual font and some occlusion checks require Chromium. Manually review any unverified results in other engines.
 
-线性轴可用 `python3 scripts/chart_check.py spec.json`。原始数据独立取值，从图中实测两刻度及各点位置与标注，单位一致。按绘图精度预设 pixelTolerance 和 labelTolerance（后者默认零）。不得用期望值代填。另查单位、时间轴、曲线和非线性尺度。
+Use `data-font` to list allowed families separated by a vertical bar. Without a declared expectation, the tool cannot confirm the intended font. Check `review-overlap` for possible glyph collisions, `review-cover` for visual obstructions and `review-hit-target` for intercepted input.
+
+The probe estimates ink bounds for simple single-line Latin text and uses line boxes for more complex text. Its sampling can miss small obstructions. It cannot inspect every glyph, pseudo-element, canvas, frame or shadow tree. Check transparent overlays and inspect the rendered result even if the tool is silent.
+
+## Optional linear chart checks
+
+Run `python3 scripts/chart_check.py spec.json`. Take source values independently. Measure two real ticks and each point and label from the rendered chart, using consistent units. Do not substitute expected coordinates for measured ones. Choose `pixelTolerance` and `labelTolerance` in advance based on plotting precision. Label tolerance defaults to zero. Check units, dates, curves and nonlinear scales separately.
 
 ```json
 {"ticks":[[0,300],[10,100]],"pixelTolerance":1,"source":{"p":5},"measured":{"p":{"position":200,"label":5}}}

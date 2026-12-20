@@ -1,5 +1,7 @@
-# 审美探索
+# Explore visual preferences
 
-优先在对话展示同规格作品，允许并列、都喜欢、都不喜欢或跳过。理由自愿。选择只说明这次比较，原因可以未知。区分用户原话、可见差异和待验证推测。可换题检验，也可随时结束。
+Show comparable work at the same size, directly in the conversation when possible. Let the viewer pick one, call a tie, like both, dislike both or skip. They can stop at any time. Asking why is optional.
 
-可用 assets/studio.html 离线探索或收录对照。按 memory.md 保存获准的证据，按 selection.md 用新稿验证预测。不要让摸底耽误创作。
+Keep the viewer’s exact words separate from visible differences and your interpretation. A single choice applies to that pair. If the reason is unclear, leave it open or try a fresh comparison.
+
+Open `assets/studio.html` for an offline session or to save a pair. Follow [the profile guide](memory.md) when saving feedback with permission. Test a prediction with new work using [the selection guide](selection.md). A creative task can begin without a taste survey.

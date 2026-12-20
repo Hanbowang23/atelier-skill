@@ -1,19 +1,37 @@
-# 选稿
+# Compare designs
 
-只见描述时可按构想暂选，成品效果留待看图。分开判断创意潜力、个人喜好和交付硬伤。好创意有可修的问题时直接指出。个人化见 memory.md。按需查获准的案例或专家库，结合当时的约束取舍，不臆造来源或背书。局部修订保留原作有效部分。
+If you have descriptions alone, make a provisional concept choice and reserve visual judgment until you see the work. Assess creative potential, personal preference and delivery defects separately. Flag repairable problems without losing what works in the original.
 
-## 需要验证效果时
+Use [personal evidence](memory.md) on request. Consult authorized examples or expert notes when useful. Consider the original constraints and never invent sources or endorsements.
 
-预先固定条件与指标。用未见过的任务，同模型、同简报和同预算，按需分别比较自由创作与加指导、同批稿的通用与个人化选择、检测查漏与误报。按模型和题材平衡位置。隔离上下文、同源作品及答案，记录实际读取和模型版本。做不到时标明限制。先记录预测，再展示匿名作品，最后收真实选择。优先在对话展示，允许跳过，不代填答案。单列硬伤、偏好、时间与返工。新增步骤无可靠收益就保留为可选。
+## Test an effect
 
-## 可选的匿名双图工具
+Fix the conditions and measures in advance. Use unfamiliar briefs, the same model and comparable budgets. Useful comparisons include free creation versus guidance, general versus personal selection from the same work, and missed defects versus false alarms.
 
-制卷需 Pillow。用同像素尺寸的静态 PNG、JPEG 或 WebP，路径相对清单目录。题号唯一，同区组用相同 block。calls 各题方法一致，填 A、B 或 ?（弃权），纯对照用空对象。
+Balance positions within each model and subject. Isolate contexts, related work and answers. Record versions and the material actually read. State any limits. Save predictions before showing anonymous designs. Collect the viewer’s actual choices, allow skips and never fill in answers for them. Report defects, preference, time and rework separately. Keep steps optional when the evidence shows no reliable gain.
+
+## Make an offline ballot
+
+Install Pillow. Put two static PNG, JPEG or WebP files of equal pixel dimensions beside a manifest. Paths must stay within the manifest directory. Give each pair a unique ID and related pairs the same block. Include the same prediction methods on every row, with A, B or ? for abstention. Use an empty `calls` object for a comparison without predictions.
 
 ```json
-{"items":[{"id":"01","block":"海报","A":"a.png","B":"b.png","calls":{"base":"A","personal":"?"}}]}
+{"items":[{"id":"01","block":"poster","A":"a.png","B":"b.png","calls":{"base":"A","personal":"?"}}]}
 ```
 
-运行 `python3 scripts/ballot.py prepare manifest.json NEW_FOLDER`。保密 lock.json，在展示前记下摘要。按锁定顺序在对话展示或用 review.html 查看原图、复制答卷码。页面不会自动发回。两图解码后才可投票。加载失败可重试或翻页，未答保留为短横线。
+From the skill directory, choose an output folder that does not yet exist.
 
-核对摘要后运行 `python3 scripts/ballot.py score NEW_FOLDER/lock.json 答卷码`。答卷码为“摘要.答案串”。L/R 选第一或第二张，T 持平，B 都喜欢，N 都不满意，- 未答。按实际作答计数。对明确胜负报命中、错误、弃权与覆盖率，仅在双方都预测的同批题上比较。
+```sh
+python3 scripts/ballot.py prepare ../../manifest.json ../../ballot
+```
+
+Keep `lock.json` private and record the printed digest before sharing. Present the pairs in the locked order in chat or share only `review.html`. Voting is enabled once both images decode. Retry a failed pair or move on. No answers are sent automatically.
+
+## Score the response
+
+Verify the digest, then replace ANSWER_CODE with the complete code from the viewer.
+
+```sh
+python3 scripts/ballot.py score ../../ballot/lock.json ANSWER_CODE
+```
+
+The code contains a digest, a period and one character per pair. L and R select the first or second image. T means tied, B means both, N means neither and a dash means unanswered. Count actual answers. For decisive pairs report hits, misses, abstentions and coverage. Compare methods on shared predictions for the same pairs.
