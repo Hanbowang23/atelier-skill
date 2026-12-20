@@ -43,7 +43,7 @@ PROBE = r"""async () => {
      if(!lines.length)continue;
      if(n.data.includes('\uFFFD'))issue('replacement',i);
      if(lines.length>1 && lines.at(-1).width<=parseFloat(css.fontSize)*1.1 &&
-        lines.at(-1).top>lines[0].top && /[一-鿿]$/.test(n.data.trim()))
+        lines.at(-1).top>lines[0].top && /[\u4e00-\u9fff]$/.test(n.data.trim()))
        issue('review-orphan',i);
      for(const r of lines){
        boxes.push({r,i,ink:bounds(r,css,n,el,lines.length===1)});

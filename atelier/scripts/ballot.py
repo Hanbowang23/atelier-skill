@@ -21,7 +21,7 @@ def encode(obj):
 
 def preview(root, filename):
     path=(root/filename).resolve()
-    require(path.is_relative_to(root) and path.is_file(), "图片应在简报目录内")
+    require(path.is_relative_to(root) and path.is_file(), "Images must be inside the manifest directory")
     raw=path.read_bytes()
     if raw.startswith(b"\x89PNG\r\n\x1a\n"):
         kind="png"
@@ -30,32 +30,32 @@ def preview(root, filename):
     elif raw.startswith(b"RIFF") and raw[8:12]==b"WEBP":
         kind="webp"
     else:
-        raise ValueError("请先统一渲染为 PNG、JPEG 或 WebP")
+        raise ValueError("Use PNG, JPEG or WebP images")
     try:
         from PIL import Image, ImageOps
     except ImportError as exc:
-        raise ValueError("制卷需要 Pillow，请先安装 Pillow") from exc
+        raise ValueError("Install Pillow before preparing a ballot") from exc
     try:
         with Image.open(io.BytesIO(raw), formats=[kind.upper()]) as img:
             img.verify()
         with Image.open(io.BytesIO(raw), formats=[kind.upper()]) as img:
-            require(not getattr(img,"is_animated",False),"请用静态图")
+            require(not getattr(img,"is_animated",False),"Use a static image")
             img.load()
             size=ImageOps.exif_transpose(img).size
     except (OSError,SyntaxError,ValueError,Image.DecompressionBombError) as exc:
-        raise ValueError(f"静态图片无法完整解码：{filename}") from exc
+        raise ValueError(f"Could not fully decode image {filename}") from exc
     return size, digest(raw), "data:image/"+kind+";base64,"+base64.b64encode(raw).decode()
 
 def check(doc):
     items=doc["items"]
-    require(isinstance(items,list) and len(items)>0,"缺少对照")
-    require(len({r["id"] for r in items})==len(items),"编号重复")
+    require(isinstance(items,list) and len(items)>0,"Provide at least one pair")
+    require(len({r["id"] for r in items})==len(items),"Duplicate pair ID")
     for row in items:
         require(all(isinstance(row[k],str) and row[k].strip() for k in ("id","block","A","B")),
-                "编号、区组和两张图片不能为空")
+                "Provide an ID, block and both images")
         require(set(row["calls"])==set(items[0]["calls"]) and isinstance(row["calls"],dict),
-                "各题应包含相同的预测方法")
-        require(all(c in ("A","B","?") for c in row["calls"].values()),"预测填 A、B 或 ?")
+                "Use the same prediction methods for every pair")
+        require(all(c in ("A","B","?") for c in row["calls"].values()),"Predictions must be A, B or ?")
     return items
 
 def prepare(src, target):
@@ -72,8 +72,8 @@ def prepare(src, target):
             sizes.add(size)
             row[side]=h
             images[h]=uri
-        require(len(sizes)==1,"同一题的两张图片尺寸应一致")
-        require(row["A"]!=row["B"],"同一题的两张图片相同")
+        require(len(sizes)==1,"Both images in a pair must have the same dimensions")
+        require(row["A"]!=row["B"],"Both images in the pair are identical")
     # Balance sides within each block and across all odd-sized blocks.
     odd=rng.choice([0,1])
     for group in blocks.values():
@@ -88,7 +88,7 @@ def prepare(src, target):
     seal=digest(payload)
     display=[[images[r[r["left"]]],images[r["B" if r["left"]=="A" else "A"]]] for r in rows]
     html=(Path(__file__).resolve().parents[1]/"assets"/"review.html").read_text(encoding="utf-8")
-    require(html.count("__ART__")==1 and html.count("__SEAL__")==1,"缺少展示入口")
+    require(html.count("__ART__")==1 and html.count("__SEAL__")==1,"Missing ballot template marker")
     target.mkdir(mode=0o700,exist_ok=False)
     (target/"lock.json").write_bytes(payload)
     (target/"review.html").write_text(html.replace("__ART__",json.dumps(display))
@@ -97,7 +97,7 @@ def prepare(src, target):
 
 def evaluate(doc,answers):
     rows=check(doc)
-    require(len(answers)==len(rows) and all(c in "LRTBN-" for c in answers),"请核对完整答卷")
+    require(len(answers)==len(rows) and all(c in "LRTBN-" for c in answers),"Check the full answer code")
     votes=[]
     for row,c in zip(rows,answers):
         left=row["left"]
@@ -140,7 +140,7 @@ def main():
         else:
             payload=args.lock.read_bytes()
             seal,answers=args.code.strip().split(".")
-            require(secrets.compare_digest(seal,digest(payload)), "答卷与锁定记录不符")
+            require(secrets.compare_digest(seal,digest(payload)), "The code does not match this ballot")
             result=evaluate(json.loads(payload),answers)
             print(json.dumps(result,ensure_ascii=False,indent=2))
     except (ValueError,TypeError,KeyError,OSError) as ex:

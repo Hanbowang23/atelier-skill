@@ -7,7 +7,7 @@ import sys
 
 def number(x):
     if type(x) not in (int,float) or not isfinite(x):
-        raise ValueError("数值必须是有限数字")
+        raise ValueError("Values must be finite numbers")
     return x
 
 def check(spec):
@@ -18,11 +18,11 @@ def check(spec):
     tolerance=number(spec["pixelTolerance"])
     rounding=number(spec.get("labelTolerance",0))
     if v0==v1 or p0==p1 or min(tolerance,rounding)<0:
-        raise ValueError("刻度必须不同，容差不能为负")
+        raise ValueError("Ticks must differ and tolerances cannot be negative")
     expected=spec["source"]
     points=spec["measured"]
     if not isinstance(expected,dict) or not expected or not isinstance(points,dict):
-        raise ValueError("按唯一标识提供非空原始数据及实测点对象")
+        raise ValueError("Supply nonempty source and measured objects with unique IDs")
     out=[]
     for name in sorted(set(expected)|set(points)):
         issues=[]
@@ -47,7 +47,7 @@ def check(spec):
 def unique(pairs):
     obj=dict(pairs)
     if len(obj)!=len(pairs):
-        raise ValueError("编号或字段重复")
+        raise ValueError("Duplicate ID or field")
     return obj
 
 if __name__=="__main__":

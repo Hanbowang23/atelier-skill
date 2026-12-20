@@ -7,16 +7,16 @@ from pathlib import Path
 
 # Candidate expansion only. Never infer sentiment or transfer a preference from an alias.
 FAMILIES = [
-    ("海报", "演出主视觉", "活动主视觉", "poster", "招贴"),
-    ("界面", "用户界面", "应用界面", "ui", "interface"),
-    ("仪表盘", "监控大屏", "数据面板", "dashboard"),
-    ("图书", "书籍", "书封", "封面设计"),
-    ("包装", "包装设计", "packaging"),
-    ("编辑设计", "杂志版式", "刊物"),
+    ("\u6d77\u62a5", "\u6f14\u51fa\u4e3b\u89c6\u89c9", "\u6d3b\u52a8\u4e3b\u89c6\u89c9", "poster", "concert poster", "event poster", "playbill", "\u62db\u8d34"),
+    ("\u754c\u9762", "\u7528\u6237\u754c\u9762", "\u5e94\u7528\u754c\u9762", "ui", "app interface", "user interface", "interface"),
+    ("\u4eea\u8868\u76d8", "\u76d1\u63a7\u5927\u5c4f", "\u6570\u636e\u9762\u677f", "dashboard", "monitoring dashboard", "data panel"),
+    ("\u56fe\u4e66", "\u4e66\u7c4d", "\u4e66\u5c01", "\u5c01\u9762\u8bbe\u8ba1", "book", "book cover", "cover design"),
+    ("\u5305\u88c5", "\u5305\u88c5\u8bbe\u8ba1", "packaging", "package design"),
+    ("\u7f16\u8f91\u8bbe\u8ba1", "\u6742\u5fd7\u7248\u5f0f", "\u520a\u7269", "editorial", "editorial design", "magazine", "publication"),
 ]
 CHOICES = {"like":"support", "dislike":"counter", "A":"pair", "B":"pair",
            "both":"both", "neither":"neither", "neutral":"neutral", "project":"context"}
-STRENGTH = {"高":3,"high":3,"中":2,"medium":2,"低":1,"low":1}
+STRENGTH = {"\u9ad8":3,"high":3,"\u4e2d":2,"medium":2,"\u4f4e":1,"low":1}
 
 def norm(value):
     return " ".join(unicodedata.normalize("NFKC",str(value)).casefold().split())
@@ -24,22 +24,22 @@ def norm(value):
 def load(path):
     data = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(data,dict) or data.get("schema") != 1 or not isinstance(data.get("records"),list):
-        raise ValueError("需要 schema 1 档案")
+        raise ValueError("Expected a schema 1 profile")
     ids = set()
     for r in data["records"]:
         if not isinstance(r,dict) or not isinstance(r.get("id"),str) or not r["id"].strip() or r["id"] in ids:
-            raise ValueError("编号缺失或重复")
+            raise ValueError("Missing or duplicate ID")
         if not isinstance(r.get("scene"),str) or r.get("choice") not in CHOICES:
-            raise ValueError("检查记录的场景与选择")
+            raise ValueError("Check the context and choice")
         ids.add(r["id"])
     return data
 
 def validate_studio(data):
     """The offline editor needs a fuller record than read-only search."""
     if type(data["schema"]) is not int or type(data.get("revision")) is not int or not 0 <= data["revision"] < 2**53 - 1:
-        raise ValueError("schema 或 revision 不符合手册格式")
+        raise ValueError("Invalid schema or revision for the studio")
     if "profileId" in data and (not isinstance(data["profileId"],str) or not data["profileId"].strip()):
-        raise ValueError("profileId 应为非空字符串")
+        raise ValueError("profileId must be a nonempty string")
     for r in data["records"]:
         for k in ("title","reason","hypothesis","source","tags","image","imageB"):
             v=r.get(k)
@@ -52,7 +52,7 @@ def validate_studio(data):
             else:
                 ok=isinstance(v,str)
             if not ok:
-                raise ValueError(f"手册记录 {r['id']} 缺失或不支持字段 {k}")
+                raise ValueError(f"Studio record {r['id']} has a missing or unsupported field {k}")
 
 def without_images(value):
     if isinstance(value,list):
@@ -168,7 +168,7 @@ def main():
     q.add_argument("--limit",type=int,default=3,help="per group, 0 for all")
     output=q.add_mutually_exclusive_group()
     output.add_argument("--grouped",action="store_true")
-    output.add_argument("--evidence",action="store_true",help="按选择分组，只取原始反馈和出处")
+    output.add_argument("--evidence",action="store_true",help="Group original feedback and sources by choice")
     b=sub.add_parser("build")
     b.add_argument("profile",type=Path)
     b.add_argument("output",type=Path)
@@ -177,7 +177,7 @@ def main():
         data=load(args.profile)
         if args.action=="find":
             if args.limit<0 or not norm(args.scene):
-                p.error("场景不能为空，条数不能为负")
+                p.error("Provide a context and a nonnegative limit")
             result=find(data,args.scene,args.terms,args.alias,args.exclude,args.limit)
             if args.evidence:
                 result=evidence(result)
@@ -192,7 +192,7 @@ def main():
             template=(Path(__file__).resolve().parents[1]/"assets"/"studio.html").read_text(encoding="utf-8")
             marker='{"schema":1,"revision":0,"records":[]}'
             if template.count(marker)!=1:
-                raise ValueError("预填入口缺失")
+                raise ValueError("Missing profile marker")
             content=json.dumps(data,ensure_ascii=False,allow_nan=False).replace("<",r"\u003c")
             with args.output.open("x",encoding="utf-8") as output:
                 output.write(template.replace(marker,content,1))
