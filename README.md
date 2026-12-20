@@ -1,45 +1,75 @@
 # Atelier
 
-**给视觉创作助手的个人艺术指导工具。** 先按今天的简报创作，需要时再借鉴过去的选择。  
-A visual direction skill with optional taste discovery, blind comparisons and offline checks.
+**Personal art direction for AI assistants.** Start with the brief. Bring in past choices only when they help. Check the finished work before handing it over.
 
-**4.1.0-rc.1** · 首个公开候选版 · [MIT](LICENSE) · 中文指令与离线界面
+[Read the skill](atelier/SKILL.md) · [Try the offline studio](#try-the-offline-studio) · [Run the checks](#run-the-checks) · [MIT license](LICENSE)
 
-## 用一分钟试试
+![Two Tidal Live posters from the offline studio. The same waves run horizontally on the left and diagonally on the right.](studio-preview.svg)
 
-下载本仓库后，直接在本地浏览器打开 `atelier/assets/studio.html`，选择 4、8 或 12 组对照。可以跳过、都喜欢、都不喜欢，也可以写下理由。试试把「喜欢左边」改成「留白让舞台显得更远」，再看看「我的档案」保留了什么。
+*Which poster would you keep? “The diagonal waves make the show feel louder” gives an assistant more to work with than “I like the one on the right.”*
 
-要拿它做设计，把完整的 [atelier](atelier/) 文件夹安装到支持 `SKILL.md` 的助手中，保留子目录。支持显式调用的宿主可输入以下简报。
+## Try the offline studio
 
-> 用 $atelier 给一场午夜爵士乐演出做手机海报。先让人看到演出时间。自由创作，完成后检查手机上的实际画面。
+[Download Studio](https://github.com/Hanbowang23/atelier-skill/raw/refs/heads/main/atelier/assets/studio.html) and open the HTML file in a browser. It runs offline without an account, a model or a Python installation. You can also [inspect the source](atelier/assets/studio.html).
 
-想个性化选稿时，再指定参考资料。
+1. Pick a session of 4, 8 or 12 pairs. Choose either design, like both, reject both, express no preference or skip.
+2. Add a reason if something catches your eye. Open **My profile** to review, edit or remove entries.
+3. Export a backup. To use the profile in a conversation, share only the entries you want the assistant to see.
 
-> 从这两版中选出我可能更喜欢的一版。只用我随附的反馈，分别解释个人偏好和可读性。证据不足就直说。
+The pairs explore a few design choices. A single vote is weak evidence for a lasting preference.
 
-助手负责创作，实际生成、浏览和运行代码的能力取决于宿主。离线手册本身即可运行，无需模型或账号。
+## Use Atelier with an assistant
 
-## 可选工具
+Clone the repository or download its source.
 
-以下示例在 `atelier/` 内执行，需要 Python 3.10+。将个人资料放在仓库外的私人目录，命令中的路径按需替换。
+```sh
+git clone https://github.com/Hanbowang23/atelier-skill.git
+cd atelier-skill
+```
 
-| 目标 | 入口 |
+Install the entire [atelier](atelier/) directory in a host that supports `SKILL.md`. Keep the subdirectories together, with `SKILL.md` directly inside `atelier/`. Follow your host’s instructions for loading skills. If it supports explicit invocation, try this brief.
+
+> Use $atelier to design a mobile poster for a midnight jazz show. Make the start time easy to spot. Take creative risks, then check the poster at phone size.
+
+For a personal comparison, attach two designs and a few examples of feedback.
+
+> Which version would I probably keep? Use only the feedback I attached. Separate my preferences from readability issues and tell me where the evidence is thin.
+
+The assistant creates the work. Image generation, browsing and code execution depend on the host. Remove the skill folder to uninstall it.
+
+## Explore the guides
+
+| Guide | What you can do |
 | --- | --- |
-| 查询档案中的原话和出处 | `python3 scripts/taste.py find ../../profile.json 海报 --evidence` |
-| 从档案生成独立手册 | `python3 scripts/taste.py build ../../profile.json ../../studio-personal.html` |
-| 制作静态双图盲评卷 | 安装 Pillow，按[清单示例](atelier/references/selection.md)准备同尺寸图片，再运行 `python3 scripts/ballot.py prepare ../../manifest.json ../../ballot` |
-| 检查页面字体、遮挡与图表 | 阅读[成品验收说明](atelier/references/quality.md)。网页检查需 Playwright，字体与部分遮挡检查需 Chromium |
+| [Taste discovery](atelier/references/discovery.md) | Explore visual choices in short sessions. |
+| [Personal references](atelier/references/memory.md) | Find relevant feedback and trace it back to its source. |
+| [Design comparisons](atelier/references/selection.md) | Prepare blind ballots and separate taste from technical faults. |
+| [Quality checks](atelier/references/quality.md) | Inspect typography, layout and charts before delivery. |
 
-## 个人档案与局限
+### Optional command-line tools
 
-- 离线页面不会自动将记录传回对话。浏览器存储可能因路径或隐私设置而失效，迁移、更新或卸载前请主动导出备份。卸载可从宿主移除技能文件夹。
-- 请勿公开档案 JSON、预填手册、原始图片、盲评答案或锁文件。预填页面包含明文数据。只把愿意分享的资料交给助手。
-- 摸底题用于探索，不代表长期偏好。共用同一来源标识可能连带排除记录。布局检查会抽样，仍需查看实际成品。
-- [入口](atelier/SKILL.md)和四份参考说明均可单独阅读。欢迎用可复现的合成样本反馈问题。
+Use Python 3.10 or later. Run these examples from inside `atelier/`. Adjust paths to keep personal files outside the repository.
 
-## 如何复测
+```sh
+python3 scripts/taste.py find ../../profile.json poster --evidence
+python3 scripts/taste.py build ../../profile.json ../../studio-personal.html
+```
 
-在仓库根目录新建虚拟环境后运行以下命令。输出目录必须尚不存在。测试使用虚构档案和生成的几何图片。
+For a static ballot, install Pillow and prepare equally sized images using the [example manifest](atelier/references/selection.md).
+
+```sh
+python3 scripts/ballot.py prepare ../../manifest.json ../../ballot
+```
+
+## Privacy and limits
+
+- Studio stores data in the browser and does not sync it to your assistant. Export before moving, upgrading or deleting it. Browser settings and file paths can affect storage.
+- Keep profile exports, personalized HTML, original images, answer keys and lock files private. Personalized pages contain readable data. Give each source a unique ID to avoid excluding unrelated records together.
+- Automated checks sample the page and can miss small overlaps. Inspect the rendered work at the sizes you plan to deliver.
+
+## Run the checks
+
+In a fresh virtual environment, run the following from the repository root. Choose an output directory that does not exist yet.
 
 ```sh
 python3 -m pip install Pillow PyYAML playwright
@@ -47,9 +77,12 @@ python3 -m playwright install chromium
 python3 -B atelier_accept.py atelier results
 ```
 
-可选环境变量 `BROWSER=firefox` 或 `BROWSER=webkit`，须先安装对应引擎并更换结果目录。验收覆盖软件行为，不衡量作品的审美提升。
+The [acceptance suite](atelier_accept.py) uses synthetic profiles and generated shapes. It checks software behavior. It cannot establish whether a design looks better. To try Firefox or WebKit, install the corresponding Playwright engine, set `BROWSER=firefox` or `BROWSER=webkit` and use a fresh results directory. Some font and overlap checks require Chromium.
+
+## Contributing
+
+[Open an issue](https://github.com/Hanbowang23/atelier-skill/issues) with the version, steps to reproduce, expected behavior and actual result. Use synthetic examples and remove private material before sharing.
 
 ## License
 
-Copyright (c) 2026 Hanbowang23. Released under the [MIT License](LICENSE).
-The license covers the files distributed here. Your own references, personal archives and third-party assets are separate.
+Copyright (c) 2026 Hanbowang23. Released under the [MIT License](LICENSE). Your own references, private archives and third-party assets are separate.
