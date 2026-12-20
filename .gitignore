@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+.local/
+results*/
+atelier-profile*.json
+atelier-recovery*.json
+lock.json
+*.html
+!atelier/assets/review.html
+!atelier/assets/studio.html
